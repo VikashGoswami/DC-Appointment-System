@@ -1,0 +1,79 @@
+databases:
+  - name: dc-appointments-db
+    plan: free
+    databaseName: dc_appointments
+    user: dc_admin
+
+services:
+  - type: web
+    name: dc-dhanbad-appointments
+    runtime: docker
+    plan: free
+    healthCheckPath: /up
+    envVars:
+      - key: APP_NAME
+        value: "DC Dhanbad Appointments"
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_URL
+        sync: false
+      - key: APP_KEY
+        generateValue: true
+      - key: APP_TIMEZONE
+        value: Asia/Kolkata
+      - key: APP_LOCALE
+        value: hi
+      - key: APP_FALLBACK_LOCALE
+        value: en
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        fromDatabase:
+          name: dc-appointments-db
+          property: connectionString
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: MAIL_MAILER
+        value: smtp
+      - key: MAIL_HOST
+        value: smtp.gmail.com
+      - key: MAIL_PORT
+        value: "587"
+      - key: MAIL_ENCRYPTION
+        value: tls
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_FROM_ADDRESS
+        sync: false
+      - key: MAIL_FROM_NAME
+        value: "उपायुक्त कार्यालय, धनबाद"
+      - key: MEET_PROVIDER
+        value: google
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URI
+        sync: false
+      - key: ADMIN_EMAIL
+        value: admin@dhanbad.gov.in
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: BOOKING_MIN_LEAD_DAYS
+        value: "2"
+      - key: BOOKING_MAX_ADVANCE_DAYS
+        value: "30"
+      - key: BOOKING_MAX_ACTIVE_PER_EMAIL
+        value: "2"
+      - key: OTP_LOG_FALLBACK
+        value: "false"

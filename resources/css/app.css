@@ -1,0 +1,59 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+
+@theme {
+    --font-sans: 'Inter', 'Noto Sans Devanagari', ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+    --color-navy: #12305A;
+    --color-navy-dark: #0B1F3A;
+    --color-saffron: #E07B00;
+    --color-saffron-dark: #C86D00;
+    --color-cream: #F7F5F0;
+    --color-ink: #1B2433;
+    --color-muted: #36445C;
+    --color-border-subtle: #D9DEE7;
+    --color-selected-tint: #E8EEF7;
+    --color-success: #1E7B4A;
+    --color-warning-text: #8A4B00;
+    --color-warning-bg: #FFF1DC;
+    --color-danger: #B3261E;
+}
+
+@layer base {
+    html {
+        font-size: 16px;
+        scroll-behavior: auto;
+    }
+
+    body {
+        background-color: var(--color-cream);
+        color: var(--color-ink);
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    input,
+    select,
+    textarea {
+        font-size: 16px;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-navy);
+        outline-offset: 2px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

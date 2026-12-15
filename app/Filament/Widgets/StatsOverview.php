@@ -7,7 +7,8 @@ use App\Models\Appointment;
 use App\Models\AppointmentRequest;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
-use Illuminate\Support\Facades\DB;
+
+// use Illuminate\Support\Facades\DB;
 
 class StatsOverview extends StatsOverviewWidget
 {
@@ -27,11 +28,11 @@ class StatsOverview extends StatsOverviewWidget
             ->where('status', RequestStatus::Approved->value)
             ->count();
 
-        $completedCount = AppointmentRequest::query()
-            ->where('status', RequestStatus::Completed->value)
-            ->count();
-
-        $failedJobsCount = DB::table('failed_jobs')->count();
+        // $completedCount = AppointmentRequest::query()
+        //     ->where('status', RequestStatus::Completed->value)
+        //     ->count();
+        //
+        // $failedJobsCount = DB::table('failed_jobs')->count();
 
         $stats = [
             Stat::make("Today's Appointments", (string) $todayCount)
@@ -40,14 +41,14 @@ class StatsOverview extends StatsOverviewWidget
                 ->color('warning'),
             Stat::make('Approved (Upcoming)', (string) $approvedCount)
                 ->color('success'),
-            Stat::make('Completed', (string) $completedCount)
-                ->color('primary'),
+            // Stat::make('Completed', (string) $completedCount)
+            //     ->color('primary'),
         ];
 
-        if ($failedJobsCount > 0) {
-            $stats[] = Stat::make('Failed Mail/Queue Jobs', (string) $failedJobsCount)
-                ->color('danger');
-        }
+        // if ($failedJobsCount > 0) {
+        //     $stats[] = Stat::make('Failed Mail/Queue Jobs', (string) $failedJobsCount)
+        //         ->color('danger');
+        // }
 
         return $stats;
     }

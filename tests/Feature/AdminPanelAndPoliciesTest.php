@@ -4,6 +4,7 @@ use App\Enums\MeetingType;
 use App\Enums\RequestStatus;
 use App\Filament\Pages\Auth\Login;
 use App\Filament\Resources\AppointmentRequests\Pages\ViewAppointmentRequest;
+use App\Filament\Widgets\StatsOverview;
 use App\Models\AppointmentRequest;
 use App\Models\Purpose;
 use App\Models\RequestPreference;
@@ -11,9 +12,11 @@ use App\Models\SlotRule;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Testing\TestAction;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 
 it('enforces super_admin vs staff policies', function (): void {
@@ -220,4 +223,34 @@ it('requires valid numeric captcha for admin login', function (): void {
         ->assertRedirect('/admin');
 
     $this->assertAuthenticatedAs($user);
+});
+
+it('moves signout to sidebar footer and hides completed and failed job stats on dashboard', function (): void {
+    $superAdmin = User::factory()->superAdmin()->create([
+        'name' => 'DC Office Super Admin',
+    ]);
+
+    DB::table('failed_jobs')->insert([
+        'uuid' => (string) Str::uuid(),
+        'connection' => 'database',
+        'queue' => 'default',
+        'payload' => '{}',
+        'exception' => 'Simulated failure',
+        'failed_at' => now(),
+    ]);
+
+    $this->actingAs($superAdmin)
+        ->get('/admin')
+        ->assertOk()
+        ->assertSee(route('filament.admin.auth.logout'))
+        ->assertSee('Sign out')
+        ->assertDontSee('Welcome');
+
+    Livewire::actingAs($superAdmin)
+        ->test(StatsOverview::class)
+        ->assertSee("Today's Appointments")
+        ->assertSee('Pending Requests')
+        ->assertSee('Approved (Upcoming)')
+        ->assertDontSee('Completed')
+        ->assertDontSee('Failed Mail/Queue Jobs');
 });

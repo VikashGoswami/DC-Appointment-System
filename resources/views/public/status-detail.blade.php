@@ -181,7 +181,6 @@
                     <li class="flex flex-wrap items-center justify-between gap-2 bg-cream px-3.5 py-2.5 rounded-lg border border-border-subtle">
                         <span class="font-medium text-ink">
                             {{ $pref->priority }}. {{ \App\Support\DateHelper::formatDate($pref->preferred_date, $locale) }}
-                            ({{ \App\Support\DateHelper::formatSlotRange($pref->preferred_start, $pref->preferred_end) }})
                         </span>
                         <span class="text-xs font-semibold text-muted">{{ $pref->state->label($locale) }}</span>
                     </li>

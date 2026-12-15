@@ -2,8 +2,10 @@
 
 use App\Enums\MeetingType;
 use App\Enums\RequestStatus;
+use App\Mail\RequestReceivedMail;
 use App\Models\Appointment;
 use App\Models\AppointmentRequest;
+use App\Models\RequestPreference;
 use Carbon\CarbonImmutable;
 
 beforeEach(function (): void {
@@ -61,4 +63,40 @@ it('shows video join link only within 10 minutes before slot and enforces 2h can
 
     $this->post(route('status.cancel', $req))
         ->assertSessionHasErrors('cancel');
+});
+
+it('hides preference timings in received email and citizen status page before approval', function (): void {
+    $req = AppointmentRequest::factory()->create([
+        'ref_no' => 'DCD-2026-00099',
+        'email' => 'datesonly@example.com',
+        'status' => RequestStatus::Pending,
+        'locale' => 'en',
+    ]);
+
+    RequestPreference::factory()->create([
+        'appointment_request_id' => $req->id,
+        'priority' => 1,
+        'preferred_date' => '2026-12-16',
+        'preferred_start' => '11:00:00',
+        'preferred_end' => '11:15:00',
+    ]);
+
+    $renderedMail = (new RequestReceivedMail($req->fresh(['purpose', 'preferences'])))->render();
+
+    expect($renderedMail)
+        ->toContain('16 Dec 2026')
+        ->not->toContain('11:00 AM')
+        ->not->toContain('11:15 AM');
+
+    $this->post('/status', [
+        'ref_no' => 'DCD-2026-00099',
+        'email' => 'datesonly@example.com',
+    ])->assertRedirect(route('status.show', $req));
+
+    $this->withSession(['locale' => 'en'])
+        ->get(route('status.show', $req))
+        ->assertOk()
+        ->assertSee('16 Dec 2026')
+        ->assertDontSee('11:00 AM')
+        ->assertDontSee('11:15 AM');
 });

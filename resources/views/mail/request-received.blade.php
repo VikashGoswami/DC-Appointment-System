@@ -20,8 +20,7 @@
     <ul style="margin:0 0 16px;padding-left:18px;">
         @foreach ($appointmentRequest->preferences as $pref)
             <li style="margin-bottom:4px;">
-                {{ \App\Support\DateHelper::formatDate($pref->preferred_date, $locale) }}
-                ({{ \App\Support\DateHelper::formatSlotRange($pref->preferred_start, $pref->preferred_end) }})
+                {{ $pref->priority }}. {{ \App\Support\DateHelper::formatDate($pref->preferred_date, $locale) }}
             </li>
         @endforeach
     </ul>

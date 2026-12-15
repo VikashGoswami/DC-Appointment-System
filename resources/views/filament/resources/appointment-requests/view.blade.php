@@ -337,9 +337,6 @@
                                 <span class="dc-field-label">Purpose of Meeting</span>
                                 <div class="dc-field-value" style="font-weight: 600;">
                                     {{ $req->purpose?->name_en }}
-                                    @if ($req->purpose?->name_hi)
-                                        <span style="font-weight: 400; color: #64748b;">({{ $req->purpose->name_hi }})</span>
-                                    @endif
                                 </div>
                             </div>
 

@@ -8,12 +8,12 @@ class CaptchaService
 {
     private const SESSION_KEY = 'booking_captcha';
 
-    public function generatePng(): string
+    public function generatePng(string $scope = 'booking'): string
     {
         $code = str_pad((string) random_int(0, 99999), 5, '0', STR_PAD_LEFT);
 
         session([
-            self::SESSION_KEY => [
+            $this->sessionKey($scope) => [
                 'hash' => Hash::make($code),
                 'expires_at' => now()->addMinutes(10)->timestamp,
             ],
@@ -22,20 +22,22 @@ class CaptchaService
         return $this->renderDigitsPng($code);
     }
 
-    public function verify(?string $input): bool
+    public function verify(?string $input, string $scope = 'booking'): bool
     {
         if ($input === null || trim($input) === '') {
             return false;
         }
 
+        $key = $this->sessionKey($scope);
+
         /** @var array{hash?: string, expires_at?: int}|null $stored */
-        $stored = session(self::SESSION_KEY);
+        $stored = session($key);
         if (! is_array($stored) || empty($stored['hash'])) {
             return false;
         }
 
         if ((int) ($stored['expires_at'] ?? 0) < now()->timestamp) {
-            session()->forget(self::SESSION_KEY);
+            session()->forget($key);
 
             return false;
         }
@@ -43,9 +45,14 @@ class CaptchaService
         return Hash::check(trim($input), $stored['hash']);
     }
 
-    public function clear(): void
+    public function clear(string $scope = 'booking'): void
     {
-        session()->forget(self::SESSION_KEY);
+        session()->forget($this->sessionKey($scope));
+    }
+
+    private function sessionKey(string $scope): string
+    {
+        return $scope === 'admin_login' ? 'admin_login_captcha' : self::SESSION_KEY;
     }
 
     private function renderDigitsPng(string $code): string

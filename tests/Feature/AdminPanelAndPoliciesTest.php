@@ -2,6 +2,7 @@
 
 use App\Enums\MeetingType;
 use App\Enums\RequestStatus;
+use App\Filament\Pages\Auth\Login;
 use App\Filament\Resources\AppointmentRequests\Pages\ViewAppointmentRequest;
 use App\Models\AppointmentRequest;
 use App\Models\Purpose;
@@ -10,6 +11,7 @@ use App\Models\SlotRule;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Testing\TestAction;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
@@ -140,4 +142,82 @@ it('executes editPreferenceSlot for staff and approvePreference for super_admin 
         ->and($req->fresh()->appointment->start_time)->toBe('11:20:00');
 
     CarbonImmutable::setTestNow();
+});
+
+it('forces english locale and displays government emblems in admin panel and login', function (): void {
+    $staff = User::factory()->staff()->create();
+    $purpose = Purpose::factory()->create([
+        'name_en' => 'Land Dispute',
+        'name_hi' => 'भूमि विवाद',
+    ]);
+    $req = AppointmentRequest::factory()->create([
+        'purpose_id' => $purpose->id,
+    ]);
+
+    $this->withSession(['locale' => 'hi'])
+        ->get('/admin/login')
+        ->assertOk()
+        ->assertSee('Office of the Deputy Commissioner, Dhanbad')
+        ->assertSee('emblem-india.svg')
+        ->assertSee('emblem-jharkhand.png')
+        ->assertSee('Security Verification')
+        ->assertSee('Sign in')
+        ->assertDontSee('उपायुक्त कार्यालय, धनबाद');
+
+    $this->actingAs($staff)
+        ->withSession(['locale' => 'hi'])
+        ->get('/admin/appointment-requests/'.$req->ref_no)
+        ->assertOk()
+        ->assertSee('Office of the Deputy Commissioner, Dhanbad')
+        ->assertSee('emblem-india.svg')
+        ->assertSee('emblem-jharkhand.png')
+        ->assertSee('View Appointment Request')
+        ->assertSee('Land Dispute')
+        ->assertDontSee('देखें')
+        ->assertDontSee('भूमि विवाद')
+        ->assertDontSee('उपायुक्त कार्यालय, धनबाद');
+});
+
+it('requires valid numeric captcha for admin login', function (): void {
+    $user = User::factory()->superAdmin()->create([
+        'email' => 'admin.captcha@dhanbad.gov.in',
+        'password' => Hash::make('Secret@12345'),
+    ]);
+
+    session([
+        'admin_login_captcha' => [
+            'hash' => Hash::make('54321'),
+            'expires_at' => now()->addMinutes(10)->timestamp,
+        ],
+    ]);
+
+    Livewire::test(Login::class)
+        ->fillForm([
+            'email' => 'admin.captcha@dhanbad.gov.in',
+            'password' => 'Secret@12345',
+            'captcha' => '00000',
+        ])
+        ->call('authenticate')
+        ->assertHasFormErrors(['captcha']);
+
+    $this->assertGuest();
+
+    session([
+        'admin_login_captcha' => [
+            'hash' => Hash::make('54321'),
+            'expires_at' => now()->addMinutes(10)->timestamp,
+        ],
+    ]);
+
+    Livewire::test(Login::class)
+        ->fillForm([
+            'email' => 'admin.captcha@dhanbad.gov.in',
+            'password' => 'Secret@12345',
+            'captcha' => '54321',
+        ])
+        ->call('authenticate')
+        ->assertHasNoFormErrors()
+        ->assertRedirect('/admin');
+
+    $this->assertAuthenticatedAs($user);
 });

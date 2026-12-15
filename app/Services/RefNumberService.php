@@ -7,28 +7,32 @@ use Illuminate\Support\Facades\DB;
 
 class RefNumberService
 {
-    public function next(?int $year = null): string
+    public function next(?int $year = null, ?int $month = null): string
     {
-        $year ??= (int) now('Asia/Kolkata')->format('Y');
+        $now = now('Asia/Kolkata');
+        $year ??= (int) $now->format('Y');
+        $month ??= (int) $now->format('n');
 
-        $nextNumber = DB::transaction(function () use ($year): int {
+        $periodKey = (int) sprintf('%02d%02d', $year % 100, $month);
+
+        $nextNumber = DB::transaction(function () use ($periodKey): int {
             $counter = RefCounter::query()
-                ->where('year', $year)
+                ->where('year', $periodKey)
                 ->lockForUpdate()
                 ->first();
 
             if (! $counter) {
                 // Seed from existing appointment_requests if counter row does not exist yet
-                $maxExisting = $this->maxSequenceForYear($year);
+                $maxExisting = $this->maxSequenceForPeriod($periodKey);
                 RefCounter::query()->insertOrIgnore([
-                    'year' => $year,
+                    'year' => $periodKey,
                     'last_number' => $maxExisting,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
 
                 $counter = RefCounter::query()
-                    ->where('year', $year)
+                    ->where('year', $periodKey)
                     ->lockForUpdate()
                     ->firstOrFail();
             }
@@ -39,22 +43,19 @@ class RefNumberService
             return $next;
         });
 
-        return sprintf('DCD-%d-%05d', $year, $nextNumber);
+        return sprintf('DCD-%04d-%04d', $periodKey, $nextNumber);
     }
 
-    private function maxSequenceForYear(int $year): int
+    private function maxSequenceForPeriod(int $periodKey): int
     {
-        $prefix = sprintf('DCD-%d-', $year);
+        $prefix = sprintf('DCD-%04d-', $periodKey);
 
-        $latest = DB::table('appointment_requests')
+        $max = DB::table('appointment_requests')
             ->where('ref_no', 'like', $prefix.'%')
-            ->orderByDesc('ref_no')
-            ->value('ref_no');
+            ->pluck('ref_no')
+            ->map(fn (string $ref): int => (int) substr($ref, strlen($prefix)))
+            ->max();
 
-        if (! is_string($latest)) {
-            return 0;
-        }
-
-        return (int) substr($latest, strlen($prefix));
+        return is_int($max) ? $max : 0;
     }
 }

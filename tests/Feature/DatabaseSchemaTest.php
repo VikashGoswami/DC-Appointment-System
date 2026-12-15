@@ -10,12 +10,12 @@ use App\Models\RequestPreference;
 use App\Services\RefNumberService;
 use Illuminate\Database\UniqueConstraintViolationException;
 
-it('generates sequential reference numbers per year', function (): void {
+it('generates sequential reference numbers per year and month', function (): void {
     $service = app(RefNumberService::class);
-    $year = (int) now('Asia/Kolkata')->format('Y');
 
-    expect($service->next($year))->toBe("DCD-{$year}-00001")
-        ->and($service->next($year))->toBe("DCD-{$year}-00002");
+    expect($service->next(2026, 12))->toBe('DCD-2612-0001')
+        ->and($service->next(2026, 12))->toBe('DCD-2612-0002')
+        ->and($service->next(2027, 1))->toBe('DCD-2701-0001');
 });
 
 it('creates an appointment request with preferences via factories', function (): void {

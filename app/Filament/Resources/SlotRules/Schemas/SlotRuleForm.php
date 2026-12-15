@@ -23,13 +23,13 @@ class SlotRuleForm
                     ->required(),
                 Select::make('weekday')
                     ->options([
-                        0 => 'Sunday (रविवार)',
-                        1 => 'Monday (सोमवार)',
-                        2 => 'Tuesday (मंगलवार)',
-                        3 => 'Wednesday (बुधवार)',
-                        4 => 'Thursday (गुरुवार)',
-                        5 => 'Friday (शुक्रवार)',
-                        6 => 'Saturday (शनिवार)',
+                        0 => 'Sunday',
+                        1 => 'Monday',
+                        2 => 'Tuesday',
+                        3 => 'Wednesday',
+                        4 => 'Thursday',
+                        5 => 'Friday',
+                        6 => 'Saturday',
                     ])
                     ->required(),
                 TimePicker::make('start_time')

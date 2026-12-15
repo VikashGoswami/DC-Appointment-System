@@ -170,7 +170,7 @@ return [
         'lookup_title' => 'Check Appointment Status',
         'lookup_subtitle' => 'Enter your Request ID and registered email address.',
         'ref_label' => 'Request ID',
-        'ref_placeholder' => 'e.g. DCD-2026-00001',
+        'ref_placeholder' => 'e.g. DCD-2612-0001',
         'email_label' => 'Registered Email Address',
         'lookup_btn' => 'Check Status',
         'mismatch_error' => 'The Request ID and email do not match our records.',

@@ -170,7 +170,7 @@ return [
         'lookup_title' => 'अपॉइंटमेंट Status देखें',
         'lookup_subtitle' => 'अपना Request ID और पंजीकृत ईमेल पता दर्ज करें।',
         'ref_label' => 'Request ID',
-        'ref_placeholder' => 'उदा. DCD-2026-00001',
+        'ref_placeholder' => 'उदा. DCD-2612-0001',
         'email_label' => 'पंजीकृत ईमेल पता',
         'lookup_btn' => 'Status देखें',
         'mismatch_error' => 'दिया गया Request ID और ईमेल मेल नहीं खाते। कृपया जानकारी जांचें।',

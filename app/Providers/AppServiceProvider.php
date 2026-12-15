@@ -2,11 +2,13 @@
 
 namespace App\Providers;
 
+use App\Mail\Transport\BrevoTransport;
 use App\Services\Meet\GoogleCalendarMeetProvider;
 use App\Services\Meet\ManualMeetLinkProvider;
 use App\Services\Meet\MeetLinkProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -28,6 +30,13 @@ class AppServiceProvider extends ServiceProvider
         if (app()->environment('production')) {
             URL::forceScheme('https');
         }
+
+        Mail::extend('brevo', function (array $config = []): BrevoTransport {
+            return new BrevoTransport(
+                apiKey: (string) ($config['key'] ?? config('services.brevo.key', '')),
+                endpoint: (string) ($config['endpoint'] ?? config('services.brevo.endpoint', 'https://api.brevo.com/v3/smtp/email')),
+            );
+        });
 
         RateLimiter::for('slots', function (Request $request): Limit {
             return Limit::perMinute(60)->by($request->ip());

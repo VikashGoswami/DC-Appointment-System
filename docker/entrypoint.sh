@@ -30,4 +30,7 @@ php /var/www/html/artisan db:seed --force --no-interaction
 # Cache config, routes, and views for production
 php /var/www/html/artisan optimize
 
+# Ensure www-data owns any files created by artisan commands above
+chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
+
 exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf
